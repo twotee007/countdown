@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Countdown Deadlines — โปรเจค</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Prompt:wght@300;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b0f1a;
+      --panel:#0f1629;
+      --soft:#1a2542;
+      --text:#e6f1ff;
+      --muted:#9bb0d3;
+      --accent: #7c5cff;
+      --accent2: #00ffd1;
+      --danger:#ff4d6d;
+      --ok:#00ffa2;
+      --shadow: 0 20px 40px rgba(0,0,0,.45);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: "Prompt", system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans Thai", sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 10% 0%, rgba(124,92,255,.15), transparent 60%),
+        radial-gradient(900px 500px at 100% 100%, rgba(0,255,209,.10), transparent 55%),
+        linear-gradient(180deg, #070a12 0%, #0b0f1a 100%);
+      min-height:100%;
+      display:flex; align-items:center; justify-content:center;
+      padding:24px;
+    }
+    .wrap{
+      width:100%;
+      max-width:1100px;
+      display:grid;
+      gap:24px;
+      grid-template-columns: 1fr;
+    }
+    header{
+      display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+      padding:8px 2px 4px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px;
+      letter-spacing:.5px;
+    }
+    .logo{
+      width:44px; height:44px; border-radius:12px;
+      background: conic-gradient(from 210deg, var(--accent), var(--accent2));
+      filter: blur(.2px) saturate(120%);
+      box-shadow: 0 0 0 2px rgba(255,255,255,.06), 0 10px 25px rgba(124,92,255,.25);
+    }
+    .title{
+      font-family:"Orbitron", monospace;
+      font-weight:800; font-size: clamp(20px, 4vw, 28px);
+      text-transform:uppercase;
+    }
+    .subtitle{
+      color:var(--muted); font-size:14px;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap:24px;
+    }
+    @media (max-width:900px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01)) , var(--panel);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+      isolation:isolate;
+    }
+    .card::after{
+      content:"";
+      position:absolute; inset:-2px;
+      background: radial-gradient(600px 200px at 20% -10%, rgba(124,92,255,.25), transparent 50%),
+                  radial-gradient(400px 160px at 110% 120%, rgba(0,255,209,.18), transparent 45%);
+      z-index:-1;
+      filter: blur(18px);
+    }
+    .card-header{
+      padding:20px 22px 10px;
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .badge{
+      font-size:12px; letter-spacing:.6px; text-transform:uppercase;
+      padding:6px 10px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.04);
+      display:inline-flex; align-items:center; gap:8px;
+    }
+    .badge .dot{
+      width:8px; height:8px; border-radius:50%;
+      background: var(--accent2); box-shadow: 0 0 12px var(--accent2);
+    }
+    .name{
+      font-weight:700; font-size: clamp(18px, 3.2vw, 22px);
+    }
+    .due{
+      color:var(--muted); font-size:14px;
+    }
+    .timer{
+      padding: 8px 22px 22px;
+      display:grid; gap:18px;
+    }
+    .blocks{
+      display:grid; gap:12px;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+    }
+    @media (max-width:540px){
+      .blocks{ grid-template-columns: repeat(2, minmax(0,1fr)); }
+    }
+    .block{
+      background: var(--soft);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:14px; padding:14px 10px;
+      text-align:center;
+      display:flex; flex-direction:column; gap:6px; align-items:center; justify-content:center;
+      min-height:86px;
+    }
+    .num{
+      font-family: "Orbitron", monospace;
+      font-size: clamp(24px, 5vw, 34px);
+      font-weight:800; letter-spacing:1px;
+      text-shadow: 0 0 18px rgba(124,92,255,.35);
+    }
+    .label{
+      font-size:12px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted);
+    }
+    .bar{
+      height:10px; background:#0c1224; border:1px solid rgba(255,255,255,.08);
+      border-radius:999px; overflow:hidden; position:relative;
+    }
+    .bar > i{
+      display:block; height:100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      width:0%;
+      box-shadow: 0 0 18px rgba(124,92,255,.45);
+      transition:width .6s cubic-bezier(.2,.9,.2,1);
+    }
+    .hint{
+      display:flex; align-items:center; justify-content:space-between; color:var(--muted); font-size:13px;
+    }
+    .status{
+      font-weight:700; letter-spacing:.3px;
+    }
+    .status.ok{ color: var(--ok); text-shadow: 0 0 10px rgba(0,255,162,.25); }
+    .status.warn{ color: #ffd166; text-shadow: 0 0 10px rgba(255,209,102,.25); }
+    .status.danger{ color: var(--danger); text-shadow: 0 0 10px rgba(255,77,109,.3); }
+    .footer{
+      padding: 0 22px 18px; color:var(--muted); font-size:12px;
+    }
+    .mono{ font-family:"Orbitron", monospace; letter-spacing:.6px; }
+    .glow{
+      text-shadow: 0 0 14px rgba(0,255,209,.35), 0 0 24px rgba(124,92,255,.25);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <div class="title glow">Project Countdown Dashboard</div>
+          <div class="subtitle">นับถอยหลังเดดไลน์สำคัญ — อัปเดตแบบเรียลไทม์</div>
+        </div>
+      </div>
+      <div class="badge" id="nowLocal">
+        <span class="dot"></span><span>กำลังทำงาน • <span class="mono" id="clock">--:--:--</span></span>
+      </div>
+    </header>
+
+    <section class="grid">
+      <!-- ส่งเอกสารสอบโปรเจค -->
+      <article class="card" id="cardDocs">
+        <div class="card-header">
+          <div>
+            <div class="name">ส่งเอกสารสอบโปรเจค</div>
+            <div class="due">เดดไลน์: <span class="mono" id="docsDueText"></span></div>
+          </div>
+          <span class="badge"><span class="dot"></span> เอกสาร</span>
+        </div>
+        <div class="timer">
+          <div class="blocks">
+            <div class="block">
+              <div class="num" id="docsDays">0</div>
+              <div class="label">วัน</div>
+            </div>
+            <div class="block">
+              <div class="num" id="docsHours">0</div>
+              <div class="label">ชั่วโมง</div>
+            </div>
+            <div class="block">
+              <div class="num" id="docsMins">0</div>
+              <div class="label">นาที</div>
+            </div>
+            <div class="block">
+              <div class="num" id="docsSecs">0</div>
+              <div class="label">วินาที</div>
+            </div>
+          </div>
+          <div class="bar" aria-hidden="true"><i id="docsBar"></i></div>
+          <div class="hint">
+            <span>เหลือเวลา</span>
+            <span class="status" id="docsStatus">กำลังคำนวณ…</span>
+          </div>
+        </div>
+        <div class="footer">Tip: จัดลำดับความสำคัญของหัวข้อเอกสารก่อน แล้วค่อยเติมรายละเอียด</div>
+      </article>
+
+      <!-- ทำโปรเจคให้เสร็จ -->
+      <article class="card" id="cardProject">
+        <div class="card-header">
+          <div>
+            <div class="name">ทำโปรเจคให้เสร็จทั้งหมดกำหนด 20- 24</div>
+            <div class="due">เดดไลน์: <span class="mono" id="projDueText"></span></div>
+          </div>
+          <span class="badge"><span class="dot"></span> โปรเจค</span>
+        </div>
+        <div class="timer">
+          <div class="blocks">
+            <div class="block">
+              <div class="num" id="projDays">0</div>
+              <div class="label">วัน</div>
+            </div>
+            <div class="block">
+              <div class="num" id="projHours">0</div>
+              <div class="label">ชั่วโมง</div>
+            </div>
+            <div class="block">
+              <div class="num" id="projMins">0</div>
+              <div class="label">นาที</div>
+            </div>
+            <div class="block">
+              <div class="num" id="projSecs">0</div>
+              <div class="label">วินาที</div>
+            </div>
+          </div>
+          <div class="bar" aria-hidden="true"><i id="projBar"></i></div>
+          <div class="hint">
+            <span>ความคืบหน้าเวลา</span>
+            <span class="status" id="projStatus">กำลังคำนวณ…</span>
+          </div>
+        </div>
+        <div class="footer">Tip: ปักหมุดงาน Critical ก่อน เช่น ฟีเจอร์หลัก + ทดสอบ + เอกสารประกอบ</div>
+      </article>
+    </section>
+  </div>
+
+  <script>
+    // === ตั้งค่าเดดไลน์ (Asia/Bangkok) ===
+    // วันนี้คือ 3 ต.ค. 2025 — ตามคำขอ: เดดไลน์วันที่ 17 และ 20 เดือนนี้
+    // แก้ไขได้ง่าย ๆ ที่นี่:
+    const deadlineDocs   = new Date(2025, 9, 17, 23, 59, 59); // 17 Oct 2025 23:59:59
+    const deadlineProject= new Date(2025, 9, 20, 23, 59, 59); // 20 Oct 2025 23:59:59
+
+    // ฟังก์ชันช่วย
+    const pad = (n)=> String(n).padStart(2,'0');
+    const fmt = (d)=>
+      d.toLocaleString('th-TH', {
+        year:'numeric', month:'short', day:'2-digit',
+        hour:'2-digit', minute:'2-digit', second:'2-digit'
+      });
+
+    // อัปเดตนาฬิกามุมขวา
+    function tickClock(){
+      const now = new Date();
+      document.getElementById('clock').textContent =
+        `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+      requestAnimationFrame(()=>{}); // no-op to keep paint smooth
+    }
+    setInterval(tickClock, 1000); tickClock();
+
+    // ใส่ข้อความ Due
+    document.getElementById('docsDueText').textContent = fmt(deadlineDocs);
+    document.getElementById('projDueText').textContent = fmt(deadlineProject);
+
+    // คำนวณความคืบหน้า (Progress bar) ตามช่วงเวลาระหว่าง "วันนี้ 00:00" ถึงเดดไลน์
+    function progressBetween(start, end, now){
+      const total = Math.max(end - start, 1);
+      const passed = Math.min(Math.max(now - start, 0), total);
+      return (passed / total) * 100;
+    }
+
+    // คืนค่าชุดตัวเลข D/H/M/S ที่เหลือ
+    function remaining(end, now){
+      let ms = Math.max(end - now, 0);
+      const days = Math.floor(ms / (24*60*60*1000)); ms -= days*24*60*60*1000;
+      const hrs  = Math.floor(ms / (60*60*1000)); ms -= hrs*60*60*1000;
+      const mins = Math.floor(ms / (60*1000)); ms -= mins*60*1000;
+      const secs = Math.floor(ms / 1000);
+      return {days, hrs, mins, secs, done: end <= now};
+    }
+
+    // อัปเดตการ์ดทั่วไป
+    function renderCard(prefix, deadline, barEl, statusEl){
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0,0,0);
+      const r = remaining(deadline, now);
+
+      // ตัวเลข
+      document.getElementById(prefix+'Days').textContent  = r.days;
+      document.getElementById(prefix+'Hours').textContent = pad(r.hrs);
+      document.getElementById(prefix+'Mins').textContent  = pad(r.mins);
+      document.getElementById(prefix+'Secs').textContent  = pad(r.secs);
+
+      // แถบความคืบหน้า
+      const p = progressBetween(startOfToday, deadline, now);
+      barEl.style.width = Math.min(Math.max(p, 0), 100) + '%';
+
+      // สถานะสี/ข้อความ
+      let txt = 'ยังพอมีเวลา';
+      let cls = 'ok';
+      const hoursLeft = r.days*24 + r.hrs + (r.mins>0 || r.secs>0 ? 0.01 : 0);
+
+      if (hoursLeft <= 72 && hoursLeft > 24){ txt = 'ใกล้กำหนด'; cls='warn'; }
+      else if (hoursLeft <= 24){ txt = 'เร่งมือด่วน!'; cls='danger'; }
+
+      if (r.done){ txt='หมดเวลาแล้ว'; cls='danger'; }
+
+      statusEl.className = 'status ' + cls;
+      statusEl.textContent = txt;
+    }
+
+    // เต้นทุก 200ms ลื่น ๆ
+    const docsBar   = document.getElementById('docsBar');
+    const projBar   = document.getElementById('projBar');
+    const docsStat  = document.getElementById('docsStatus');
+    const projStat  = document.getElementById('projStatus');
+
+    function loop(){
+      renderCard('docs', deadlineDocs, docsBar, docsStat);
+      renderCard('proj', deadlineProject, projBar, projStat);
+    }
+    setInterval(loop, 200); loop();
+
+    // ป้องกันฟอนต์กระตุกแรกเริ่มบนบางเบราว์เซอร์
+    document.fonts && document.fonts.ready.then(loop);
+  </script>
+</body>
+</html>
